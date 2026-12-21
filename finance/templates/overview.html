@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "macros.html" import money_class, operation_table with context %}
+{% block title %}Обзор{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Обзор финансов</h1><p>Остатки по счетам и операции за месяц.</p></div>
+  <a class="button primary" href="{{ url_for('ui.operation_form') }}">+ Новая операция</a>
+</div>
+<div class="metrics">
+  <article class="card balance-card">
+    <h2>Всего на счетах</h2><strong class="metric {{ money_class(combined) }}">{{ combined|rub }}</strong>
+    <span>С учётом архивных счетов</span>
+  </article>
+  <article class="card metric-card">
+    <h2>Доходы за месяц</h2><strong class="metric income">{{ totals.income|rub }}</strong><span>{{ month_name }}</span>
+  </article>
+  <article class="card metric-card">
+    <h2>Расходы за месяц</h2><strong class="metric expense">{{ totals.expense|rub }}</strong><span>{{ month_name }}</span>
+  </article>
+</div>
+<div class="two-col">
+  <section class="card panel">
+    <div class="panel-heading"><h2>Оборот за месяц</h2>
+      <form class="month-form" method="get">
+        <label class="sr-only" for="month">Отчётный месяц</label>
+        <input id="month" name="month" type="month" value="{{ month }}" required>
+        <button class="button secondary compact" type="submit">Показать</button>
+      </form>
+    </div>
+    {% if month_error %}<p class="field-error">{{ month_error }}</p>{% endif %}
+    {% for key, label in [('income', 'Доходы'), ('expense', 'Расходы')] %}
+    <div class="bar-item">
+      <div class="bar-caption"><span>{{ label }}</span><strong>{{ totals[key]|rub }}</strong></div>
+      <div class="bar-track" aria-hidden="true"><div class="bar-fill {{ key }}" style="width: {{ bars[key] }}%"></div></div>
+    </div>
+    {% endfor %}
+    {% if not totals.income and not totals.expense %}<p class="muted small">За этот месяц доходов и расходов пока нет.</p>{% endif %}
+  </section>
+  <section class="card panel">
+    <div class="panel-heading"><h2>Счета</h2><a href="{{ url_for('ui.accounts') }}">Управление счетами</a></div>
+    {% if accounts %}
+    <ul class="clean-list">
+      {% for account in accounts %}
+      <li><span><strong>{{ account.name }}</strong>{% if not account.active %}<small>Архив</small>{% endif %}</span><strong class="amount {{ money_class(account.balance) }}">{{ account.balance|rub }}</strong></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Добавьте первый счёт, чтобы начать учёт.</p>{% endif %}
+  </section>
+</div>
+<section class="card panel journal-preview">
+  <div class="panel-heading"><h2>Последние операции</h2><a href="{{ url_for('ui.journal') }}">Весь журнал</a></div>
+  {% if recent %}{{ operation_table(recent) }}{% else %}<p class="empty">Здесь появятся добавленные операции.</p>{% endif %}
+</section>
+{% endblock %}

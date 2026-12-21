@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Цели{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Финансовые цели</h1><p>Обновляйте накопленную сумму вручную. Остатки счетов сохранятся.</p></div>
+  <a class="button primary" href="{{ url_for('ui.goal_form') }}">+ Новая цель</a>
+</div>
+{% if goals %}
+<div class="two-col">
+{% for goal in goals %}
+  <article class="card panel goal">
+    <div class="panel-heading"><h2>{{ goal.name }}</h2>
+      {% if goal.complete %}<span class="kind income">Достигнута</span>
+      {% elif goal.overdue %}<span class="kind expense">Срок прошёл</span>
+      {% else %}<span class="kind transfer">В процессе</span>{% endif %}
+    </div>
+    <strong class="metric">{{ goal.saved|rub }}</strong>
+    <div class="bar-caption"><span>из {{ goal.target|rub }}</span><strong>{{ goal.percent }}%</strong></div>
+    <div class="bar-track" aria-hidden="true"><div class="bar-fill income" style="width: {{ goal.bar }}%"></div></div>
+    <div class="goal-footer"><span>Срок: {{ goal.deadline|russian_date }}</span><a href="{{ url_for('ui.goal_form', goal_id=goal.id) }}">Изменить</a></div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<section class="card panel"><p class="empty">Добавьте первую цель, чтобы отслеживать накопления.</p></section>
+{% endif %}
+{% endblock %}

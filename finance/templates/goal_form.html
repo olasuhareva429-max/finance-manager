@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field_error, error_attrs with context %}
+{% block title %}{{ 'Изменение цели' if goal else 'Новая цель' }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><a class="back" href="{{ url_for('ui.goals') }}">← Финансовые цели</a>
+  <h1>{{ 'Изменение цели' if goal else 'Новая цель' }}</h1><p>Все поля обязательны.</p>
+</div></div>
+<form class="card panel editor" method="post">
+  {{ csrf() }}
+  <div class="form-grid">
+    <div class="stack full"><label for="name">Название</label>
+      <input id="name" name="name" maxlength="100" required value="{{ values.get('name', '') }}"{{ error_attrs(errors, 'name') }}>
+      {{ field_error(errors, 'name') }}
+    </div>
+    {% for key, label in [('target', 'Целевая сумма, ₽'), ('saved', 'Накоплено, ₽')] %}
+    <div class="stack"><label for="{{ key }}">{{ label }}</label>
+      <input id="{{ key }}" name="{{ key }}" inputmode="decimal" maxlength="24" required value="{{ values.get(key, '') }}"{{ error_attrs(errors, key) }}>
+      {{ field_error(errors, key) }}
+    </div>
+    {% endfor %}
+    <div class="stack"><label for="deadline">Срок</label>
+      <input id="deadline" name="deadline" type="date" required value="{{ values.get('deadline', '') }}"{{ error_attrs(errors, 'deadline') }}>
+      {{ field_error(errors, 'deadline') }}
+    </div>
+  </div>
+  <div class="form-actions"><button class="button primary" type="submit">Сохранить</button><a href="{{ url_for('ui.goals') }}">Отмена</a></div>
+</form>
+{% endblock %}

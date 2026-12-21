@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Личные финансы</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="{{ url_for('ui.overview') }}"><span class="brand-mark" aria-hidden="true">₽</span> Личные финансы</a>
+      <nav aria-label="Основное меню">
+        {% for endpoint, label in [('overview', 'Обзор'), ('accounts', 'Счета и категории'), ('journal', 'Журнал'), ('goals', 'Цели')] %}
+          {% set selected = request.endpoint == 'ui.' ~ endpoint
+              or (endpoint == 'journal' and request.endpoint == 'ui.operation_form')
+              or (endpoint == 'goals' and request.endpoint == 'ui.goal_form') %}
+          <a href="{{ url_for('ui.' ~ endpoint) }}"{% if selected %} aria-current="{{ 'page' if request.endpoint == 'ui.' ~ endpoint else 'true' }}"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+  <main id="content" class="layout">
+    {% for message in get_flashed_messages() %}
+      <div class="notice" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

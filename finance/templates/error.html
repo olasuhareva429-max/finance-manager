@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }}{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><h1>Ошибка {{ code }}</h1><p>{{ message }}</p></div></div>
+  <a class="button secondary" href="{{ url_for('ui.overview') }}">Вернуться к обзору</a>
+{% endblock %}

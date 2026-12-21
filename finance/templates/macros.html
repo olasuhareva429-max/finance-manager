@@ -1,0 +1,48 @@
+{% macro csrf() -%}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro field_error(errors, name, prefix='') -%}
+  {% if errors.get(name) %}<p class="field-error" id="{{ prefix }}{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro error_attrs(errors, name, prefix='') -%}
+  {% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ prefix }}{{ name }}-error"{% endif %}
+{%- endmacro %}
+
+{% macro money_class(value) -%}
+  {% if value < 0 %}negative{% endif %}
+{%- endmacro %}
+
+{% macro operation_table(operations, editable=false) %}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица операций">
+    <table>
+      <thead><tr>
+        <th scope="col">Дата</th><th scope="col">Тип</th><th scope="col">Счёт</th>
+        <th scope="col">Категория</th><th scope="col">Комментарий</th><th scope="col" class="amount">Сумма</th>
+        {% if editable %}<th scope="col"><span class="sr-only">Действия</span></th>{% endif %}
+      </tr></thead>
+      <tbody>
+      {% for row in operations %}
+        <tr>
+          <td class="nowrap">{{ row.day|russian_date }}</td>
+          <td><span class="kind {{ row.kind }}">{{ kinds[row.kind] }}</span></td>
+          <td>{{ row.account }}{% if row.destination %} <span aria-label="на счёт">→</span> {{ row.destination }}{% endif %}</td>
+          <td>{{ row.category or '—' }}</td>
+          <td class="note">{{ row.note or '—' }}</td>
+          <td class="amount {{ row.kind }}">{{ ('+' if row.kind == 'income' else '') }}{{ (-row.amount if row.kind == 'expense' else row.amount)|rub }}</td>
+          {% if editable %}
+            <td><div class="row-actions">
+              <a href="{{ url_for('ui.operation_form', operation_id=row.id) }}">Изменить</a>
+              <form method="post" action="{{ url_for('ui.delete_operation', operation_id=row.id) }}" data-confirm="Удалить операцию и пересчитать остатки?">
+                {{ csrf() }}
+                <button class="text-button danger" type="submit">Удалить</button>
+              </form>
+            </div></td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}

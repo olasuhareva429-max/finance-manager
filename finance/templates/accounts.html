@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, field_error, error_attrs, money_class with context %}
+{% block title %}Счета и категории{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Счета и категории</h1><p>Управляйте счетами в рублях и категориями для журнала.</p></div></div>
+<div class="two-col">
+  <section class="card panel">
+    <div class="panel-heading"><h2>Счета</h2></div>
+    {% if accounts %}
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица счетов">
+      <table>
+        <thead><tr><th scope="col">Название</th><th scope="col" class="amount">Остаток</th><th scope="col">Статус</th></tr></thead>
+        <tbody>
+        {% for row in accounts %}
+          <tr>
+            <td>{{ row.name }}</td><td class="amount {{ money_class(row.balance) }}">{{ row.balance|rub }}</td>
+            <td>{% if row.active %}
+              <form method="post" action="{{ url_for('ui.archive_account', account_id=row.id) }}" data-confirm="Перенести этот счёт в архив? Его операции и остаток сохранятся.">
+                {{ csrf() }}<button class="text-button" type="submit">В архив</button>
+              </form>
+            {% else %}<span class="muted">Архив</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="empty">Счета пока не добавлены.</p>{% endif %}
+    {% set current = errors if action == 'account' else {} %}
+    {% set form = values if action == 'account' else {} %}
+    <form method="post" class="stack subform">
+      {{ csrf() }}<input type="hidden" name="action" value="account">
+      <h3>Новый счёт</h3>
+      <label for="account-name">Название</label>
+      <input id="account-name" name="name" maxlength="80" required value="{{ form.get('name', '') }}"{{ error_attrs(current, 'name', 'account-') }}>
+      {{ field_error(current, 'name', 'account-') }}
+      <label for="opening">Начальный остаток, ₽</label>
+      <input id="opening" name="opening" inputmode="decimal" maxlength="24" required value="{{ form.get('opening', '0') }}"{{ error_attrs(current, 'opening') }}>
+      {{ field_error(current, 'opening') }}
+      <button class="button secondary" type="submit">Добавить счёт</button>
+    </form>
+  </section>
+  <section class="card panel">
+    <div class="panel-heading"><h2>Категории</h2></div>
+    {% if categories %}
+    <ul class="clean-list">
+      {% for row in categories %}<li><strong>{{ row.name }}</strong><span class="kind {{ row.kind }}">{{ kinds[row.kind] }}</span></li>{% endfor %}
+    </ul>
+    {% else %}<p class="empty">Категории пока не добавлены.</p>{% endif %}
+    {% set current = errors if action == 'category' else {} %}
+    {% set form = values if action == 'category' else {} %}
+    <form method="post" class="stack subform">
+      {{ csrf() }}<input type="hidden" name="action" value="category">
+      <h3>Новая категория</h3>
+      <label for="category-name">Название</label>
+      <input id="category-name" name="name" maxlength="80" required value="{{ form.get('name', '') }}"{{ error_attrs(current, 'name', 'category-') }}>
+      {{ field_error(current, 'name', 'category-') }}
+      <label for="category-kind">Тип</label>
+      <select id="category-kind" name="kind" required{{ error_attrs(current, 'kind') }}>
+        <option value="expense"{% if form.get('kind') == 'expense' %} selected{% endif %}>Расход</option>
+        <option value="income"{% if form.get('kind') == 'income' %} selected{% endif %}>Доход</option>
+      </select>
+      {{ field_error(current, 'kind') }}
+      <button class="button secondary" type="submit">Добавить категорию</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

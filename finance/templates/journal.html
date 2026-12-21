@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import field_error, error_attrs, operation_table with context %}
+{% block title %}Журнал{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>Журнал операций</h1><p>Доходы, расходы и переводы между счетами.</p></div>
+  <a class="button primary" href="{{ url_for('ui.operation_form') }}">+ Новая операция</a>
+</div>
+<form class="card panel filters" method="get" aria-label="Фильтры журнала">
+  {% for key, label in [('from', 'Дата с'), ('to', 'Дата по')] %}
+    <div class="stack"><label for="{{ key }}">{{ label }}</label>
+      <input id="{{ key }}" name="{{ key }}" type="date" value="{{ filters.get(key, '') }}"{{ error_attrs(errors, key) }}>
+      {{ field_error(errors, key) }}
+    </div>
+  {% endfor %}
+  <div class="stack"><label for="account">Счёт</label>
+    <select id="account" name="account"{{ error_attrs(errors, 'account') }}>
+      <option value="">Все счета</option>
+      {% for row in accounts %}<option value="{{ row.id }}"{% if filters.get('account') == row.id|string %} selected{% endif %}>{{ row.name }}{% if not row.active %} (архив){% endif %}</option>{% endfor %}
+    </select>
+    {{ field_error(errors, 'account') }}
+  </div>
+  <div class="stack"><label for="category">Категория</label>
+    <select id="category" name="category"{{ error_attrs(errors, 'category') }}>
+      <option value="">Все категории</option>
+      {% for row in categories %}<option value="{{ row.id }}"{% if filters.get('category') == row.id|string %} selected{% endif %}>{{ row.name }} ({{ kinds[row.kind]|lower }})</option>{% endfor %}
+    </select>
+    {{ field_error(errors, 'category') }}
+  </div>
+  <div class="filter-actions"><button class="button secondary" type="submit">Применить</button><a href="{{ url_for('ui.journal') }}">Сбросить</a></div>
+</form>
+<section class="card panel journal-preview" aria-label="Результаты">
+  {% if operations %}{{ operation_table(operations, true) }}
+  {% elif errors %}<p class="empty">Исправьте значения фильтров.</p>
+  {% elif filters.values()|select|list %}<p class="empty">По выбранным фильтрам операций нет.</p>
+  {% else %}<p class="empty">Операций пока нет. Добавьте доход, расход или перевод.</p>
+  {% endif %}
+</section>
+{% endblock %}
