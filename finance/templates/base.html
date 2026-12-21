@@ -23,6 +23,9 @@
     </div>
   </header>
   <main id="content" class="layout">
+    {% if config.get('PUBLIC_DEMO') %}
+      <div class="notice" role="note">Демоверсия с учебными данными. Изменения видны всем посетителям.</div>
+    {% endif %}
     {% for message in get_flashed_messages() %}
       <div class="notice" role="status">{{ message }}</div>
     {% endfor %}
